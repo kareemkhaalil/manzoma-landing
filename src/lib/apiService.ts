@@ -557,20 +557,43 @@ export async function fetchTargetUsers(): Promise<{ id: string; name: string; us
 }
 
 
-export async function fetchReleases(): Promise<any[]> {
+export interface ReleaseInput {
+  version: string;
+  downloadUrl: string;
+  sha512: string;
+  releaseNotes: string;
+  isMandatory: boolean;
+  fileSize: number | null;
+}
+
+export interface DesktopRelease extends Omit<ReleaseInput, 'releaseNotes'> {
+  id: string;
+  releaseDate: string;
+  isActive: boolean;
+  releaseNotes: string | null;
+}
+
+export async function fetchReleases(): Promise<DesktopRelease[]> {
   return apiFetch(`/api/superadmin/releases`);
 }
 
-export async function publishRelease(data: any): Promise<any> {
+export async function publishRelease(data: ReleaseInput): Promise<DesktopRelease> {
   return apiFetch(`/api/superadmin/releases`, {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
-export async function toggleRelease(id: string): Promise<any> {
+export async function toggleRelease(id: string): Promise<DesktopRelease> {
   return apiFetch(`/api/superadmin/releases/${id}/toggle`, {
     method: "PUT",
+  });
+}
+
+export async function updateReleasePolicy(id: string, isMandatory: boolean): Promise<DesktopRelease> {
+  return apiFetch(`/api/superadmin/releases/${id}/policy`, {
+    method: "PUT",
+    body: JSON.stringify({ isMandatory }),
   });
 }
 
